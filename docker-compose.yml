@@ -2,6 +2,7 @@ volumes:
   pg_data:
   static:
   media:
+  frontend_build:
 
 services:
   postgres:
@@ -31,6 +32,8 @@ services:
 
   frontend:
     build: ./frontend/
+    volumes:
+      - frontend_build:/app/build
 
   gateway:
     build: ./nginx/
@@ -39,6 +42,7 @@ services:
     volumes:
       - static:/static/
       - media:/media/
+      - frontend_build:/frontend_build/
     depends_on:
       - backend
       - frontend
