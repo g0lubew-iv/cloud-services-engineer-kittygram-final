@@ -1,0 +1,48 @@
+volumes:
+  pg_data:
+  static:
+  media:
+  frontend_build:
+
+services:
+  postgres:
+    image: postgres:13
+    env_file: .env
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend/
+    env_file: .env
+    volumes:
+      - static:/app/collected_static/
+      - media:/app/media/
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "python manage.py migrate &&
+        python manage.py collectstatic --noinput &&
+        gunicorn kittygram_backend.wsgi:application --bind 0.0.0.0:8000"
+
+  frontend:
+    build: ./frontend/
+    volumes:
+      - frontend_build:/app/build
+
+  gateway:
+    build: ./nginx/
+    ports:
+      - "8000:80"
+    volumes:
+      - static:/static/
+      - media:/media/
+      - frontend_build:/frontend_build/
+    depends_on:
+      - backend
+      - frontend
