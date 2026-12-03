@@ -1,9 +1,10 @@
 import json
 import re
+import requests
+
 from http import HTTPStatus
 from pathlib import Path
-
-import requests
+from typing import Optional
 
 
 def _get_validated_link(
@@ -48,7 +49,7 @@ def _make_safe_request(link: str, stream: bool = False) -> requests.Response:
     return response
 
 
-def _get_js_link(response: requests.Response) -> str | None:
+def _get_js_link(response: requests.Response) -> Optional[str]:
     js_link_pattern = re.compile(r"static/js/[^\"]+")
     search_result = re.search(js_link_pattern, response.text)
     return search_result.group(0) if search_result else None

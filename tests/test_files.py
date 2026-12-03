@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Union
 
 import yaml
 
@@ -65,7 +66,7 @@ def test_backend_dokerfile_content(
         )
 
 
-def safely_load_yaml_file(path_to_file: Path) -> dict[str, dict | str]:
+def safely_load_yaml_file(path_to_file: Path) -> dict[str, Union[dict, str]]:
     with open(path_to_file, "r", encoding="utf-8", errors="ignore") as stream:
         try:
             file_content = yaml.safe_load(stream)
@@ -103,7 +104,7 @@ def test_requirements_location(backend_dir_info: tuple[Path, str]):
 
 
 def has_forbiden_keyword(
-    file_content: dict[str, dict | str], forbidden_keyword: str
+    file_content: dict[str, Union[dict, str]], forbidden_keyword: str
 ) -> bool:
     is_forbidden_keyword_used = False
     for key, value in file_content.items():
