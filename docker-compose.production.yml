@@ -1,15 +1,16 @@
 volumes:
   pg_data:
+  pg_data_14:
   static:
   media:
   frontend_build:
 
 services:
   postgres:
-    image: postgres:13
+    image: postgres:14
     env_file: .env
     volumes:
-      - pg_data:/var/lib/postgresql/data
+      - pg_data_14:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
