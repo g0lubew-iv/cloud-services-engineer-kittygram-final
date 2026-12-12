@@ -39,7 +39,7 @@ services:
   gateway:
     image: oneeyedjohn/kittygram_gateway:latest
     ports:
-      - "8000:80"
+      - "80:80"
     volumes:
       - static:/static/
       - media:/media/
